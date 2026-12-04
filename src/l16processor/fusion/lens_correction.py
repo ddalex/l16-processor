@@ -24,8 +24,12 @@ from typing import TYPE_CHECKING, Literal
 
 import cv2
 import numpy as np
-import torch
-import torch.nn.functional as F
+try:
+    import torch
+    import torch.nn.functional as F
+except ImportError:  # pragma: no cover - optional ML dependency
+    torch = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
 from numpy.typing import NDArray
 
 from l16processor.core.logging import get_logger
@@ -637,7 +641,7 @@ def undistort_image(
     if isinstance(model, FocalGroup):
         model = L16LensProfiles.get_profile(model)
 
-    if use_cuda and torch.cuda.is_available():
+    if use_cuda and torch is not None and torch.cuda.is_available():
         if isinstance(model, DistortionCRA):
             return undistort_l16_cra_cuda(image, model, target_fx=target_fx, source_fx=source_fx)
         elif isinstance(model, DistortionPolynomial):

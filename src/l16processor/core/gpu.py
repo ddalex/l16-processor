@@ -26,8 +26,11 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, TypeVar
 
-import torch
-import torch.cuda
+try:
+    import torch
+    import torch.cuda
+except ImportError:  # pragma: no cover - optional ML dependency
+    torch = None  # type: ignore[assignment]
 
 from l16processor.core.logging import get_logger
 
@@ -113,14 +116,14 @@ class GPUManager:
 
     def __init__(self) -> None:
         """Initialize GPU manager."""
-        self._device: torch.device = torch.device("cpu")
+        self._device: Any = torch.device("cpu") if torch is not None else "cpu"
         self._device_info: DeviceInfo | None = None
-        self._streams: dict[str, torch.cuda.Stream] = {}
+        self._streams: dict[str, Any] = {}
         self._peak_memory_mb: float = 0.0
         self._tracking_enabled: bool = False
 
         # Check CUDA availability
-        self._cuda_available = torch.cuda.is_available()
+        self._cuda_available = bool(torch is not None and torch.cuda.is_available())
         if self._cuda_available:
             self._device_count = torch.cuda.device_count()
             logger.info(

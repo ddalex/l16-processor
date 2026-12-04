@@ -25,12 +25,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
-import torch
-import torch.nn.functional as F
 from numpy.typing import NDArray
+
+if TYPE_CHECKING:
+    import torch
 
 from l16processor.core.logging import get_logger
 from l16processor.core.types import BayerPattern, FocalGroup, SensorData, SensorSpec
@@ -525,6 +526,9 @@ def demosaic_mhc_gpu(
     Returns:
         RGB image, shape (H, W, 3), dtype float32
     """
+    import torch
+    import torch.nn.functional as F
+
     # Convert to tensor if needed
     if isinstance(raw, np.ndarray):
         raw_tensor = torch.from_numpy(raw).to(device)

@@ -27,11 +27,10 @@ classifiers = [
 ]
 
 dependencies = [
-    # Core
+    # Core (pure CPU DSLR v5 + LRI stack — zero PyTorch/CUDA required)
     "numpy>=1.24.0",
-    "torch>=2.0.0",
-    "torchvision>=0.15.0",
     "scipy>=1.10.0",
+    "opencv-python>=4.8.0",
 
     # Image processing
     "rawpy>=0.18.0",
@@ -41,19 +40,6 @@ dependencies = [
     "tifffile>=2023.7.0",
     "piexif>=1.1.0",
 
-    # GUI
-    "PySide6>=6.5.0",
-    "pyopengl>=3.1.0",
-
-    # Neural networks
-    "transformers>=4.30.0",
-    "timm>=0.9.0",
-    "huggingface-hub>=0.16.0",
-
-    # Optical flow / depth
-    "opencv-python>=4.8.0",
-    "kornia>=0.7.0",
-
     # Utilities
     "pyyaml>=6.0",
     "tqdm>=4.65.0",
@@ -61,9 +47,26 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ml = [
+    # Optional PyTorch / neural depth / GPU fusion backends
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "transformers>=4.30.0",
+    "timm>=0.9.0",
+    "huggingface-hub>=0.16.0",
+    "kornia>=0.7.0",
+]
+gui = [
+    "PySide6>=6.5.0",
+    "pyopengl>=3.1.0",
+]
 splat = [
     # Optional CUDA rasterizer (JIT-built on first use; needs nvcc). Falls back to Triton/torch.
+    "l16-processor[ml]",
     "gsplat>=1.5",
+]
+all = [
+    "l16-processor[ml,gui,splat]",
 ]
 dev = [
     # Testing

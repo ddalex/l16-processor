@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
-import torch
 
 from l16processor.core.logging import get_logger
 from l16processor.core.types import FocalGroup
@@ -22,6 +21,16 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 logger = get_logger(__name__)
+
+
+def _cuda_available() -> bool:
+    """Return True if PyTorch is installed and a CUDA device is available."""
+    try:
+        import torch
+
+        return bool(torch.cuda.is_available())
+    except ImportError:
+        return False
 
 
 @dataclass
@@ -256,7 +265,7 @@ class Pipeline:
             # Resolve the effective device and fusion method for this input
             device = (
                 "cuda"
-                if self.config.device == "auto" and torch.cuda.is_available()
+                if self.config.device == "auto" and _cuda_available()
                 else ("cpu" if self.config.device == "auto" else self.config.device)
             )
             effective_fusion = (
@@ -400,7 +409,7 @@ class Pipeline:
         if device is None:
             device = (
                 "cuda"
-                if self.config.device == "auto" and torch.cuda.is_available()
+                if self.config.device == "auto" and _cuda_available()
                 else ("cpu" if self.config.device == "auto" else self.config.device)
             )
 
@@ -1026,7 +1035,7 @@ class Pipeline:
                         logger.info(f"Reference sensor: cam{preferred_cam} (preferred for {focal_group.name})")
                     break
 
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+        device = "cuda" if _cuda_available() else "cpu"
 
         # --- Step 1: Per-sensor calibration lookup ---
         calib_db = self._calib_db
@@ -1365,6 +1374,8 @@ class Pipeline:
             srgb_gamma_to_linear,
             warp_perspective_cuda,
         )
+
+        import torch
 
         device = config.device if torch.cuda.is_available() else "cpu"
         has_mono = mono_flags is not None and any(mono_flags)
@@ -1791,7 +1802,7 @@ class Pipeline:
         """Fuse a focal group via Bundle Adjustment + Metric MVS/DA Depth + 3DGS."""
         device = self.config.device
         if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
+            device = "cuda" if _cuda_available() else "cpu"
 
         scene = self._run_raw_splat_scene(valid_sensors, device)
         linear_hdr = scene["linear_hdr"]
@@ -1880,7 +1891,7 @@ class Pipeline:
 
         device = self.config.device
         if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
+            device = "cuda" if _cuda_available() else "cpu"
 
         config = DPEDConfig(
             model=self.config.dped_model,
