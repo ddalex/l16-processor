@@ -1,0 +1,127 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# mypy / pyright
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyright/
+
+# Ruff
+.ruff_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project-specific
+
+# Downloaded neural network models (large files)
+models_cache/
+*.onnx
+*.engine
+*.trt
+
+# Test LRI files (large, not in repo)
+tests/fixtures/sample_lri/*.lri
+tests/fixtures/sample_lri/*.LRI
+
+# Generated outputs
+output/
+*.tiff
+*.tif
+*.jpg
+*.jpeg
+*.png
+
+# Logs
+*.log
+logs/
+
+# Profiling
+*.prof
+*.pstats
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Secrets (should never be committed)
+.env.local
+.env.*.local
+secrets.yaml
+credentials.json
+*.deb
+*.swp

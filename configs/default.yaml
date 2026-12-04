@@ -1,0 +1,48 @@
+# L16 Processor - Default Configuration
+
+# Processing settings
+processing:
+  # Number of depth layers for bokeh rendering
+  depth_layers: 32
+  # Preview resolution divisor (1 = full, 2 = half, 4 = quarter)
+  preview_divisor: 4
+  # Use TensorRT optimization if available
+  use_tensorrt: true
+
+# GPU settings
+gpu:
+  # Device index (-1 for CPU)
+  device: 0
+  # Use mixed precision (FP16)
+  mixed_precision: true
+  # Maximum VRAM usage in GB (0 = unlimited)
+  max_vram: 0
+
+# Model settings
+models:
+  # Cache directory for downloaded models
+  cache_dir: "~/.cache/l16processor/models"
+  # Depth model variant: "base" (faster) or "large" (better quality)
+  depth_variant: "large"
+  # Download timeout in seconds
+  download_timeout: 300
+
+# Output settings
+output:
+  # JPEG quality (1-100)
+  jpeg_quality: 95
+  # TIFF compression: "none", "lzw", "zip"
+  tiff_compression: "lzw"
+  # Color space for TIFF: "srgb", "prophoto", "adobergb"
+  tiff_colorspace: "prophoto"
+  # Embed EXIF metadata
+  embed_exif: true
+
+# GUI settings
+gui:
+  # Theme: "system", "light", "dark"
+  theme: "system"
+  # Remember window position
+  remember_position: true
+  # Recent files limit
+  recent_files_limit: 10

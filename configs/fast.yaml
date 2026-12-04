@@ -1,0 +1,22 @@
+# L16 Processor - Fast Configuration (prioritize speed over quality)
+
+processing:
+  depth_layers: 16
+  preview_divisor: 4
+  use_tensorrt: true
+
+gpu:
+  device: 0
+  mixed_precision: true
+  max_vram: 0
+
+models:
+  cache_dir: "~/.cache/l16processor/models"
+  depth_variant: "base"  # Use smaller model
+  download_timeout: 300
+
+output:
+  jpeg_quality: 90
+  tiff_compression: "lzw"
+  tiff_colorspace: "srgb"
+  embed_exif: true

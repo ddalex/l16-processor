@@ -1,0 +1,22 @@
+# L16 Processor - Quality Configuration (prioritize quality over speed)
+
+processing:
+  depth_layers: 64
+  preview_divisor: 2
+  use_tensorrt: true
+
+gpu:
+  device: 0
+  mixed_precision: false  # Use FP32 for best quality
+  max_vram: 0
+
+models:
+  cache_dir: "~/.cache/l16processor/models"
+  depth_variant: "large"
+  download_timeout: 300
+
+output:
+  jpeg_quality: 100
+  tiff_compression: "none"
+  tiff_colorspace: "prophoto"
+  embed_exif: true

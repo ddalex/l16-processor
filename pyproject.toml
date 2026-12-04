@@ -1,0 +1,231 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "l16-processor"
+version = "0.1.0"
+description = "Desktop application for reprocessing Light L16 photos with modern computational photography algorithms"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+    { name = "L16 Community" }
+]
+keywords = ["light-l16", "computational-photography", "image-processing", "depth-estimation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+
+dependencies = [
+    # Core
+    "numpy>=1.24.0",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "scipy>=1.10.0",
+
+    # Image processing
+    "rawpy>=0.18.0",
+    "imageio>=2.31.0",
+    "pillow>=10.0.0",
+    "colour-demosaicing>=0.2.0",
+    "tifffile>=2023.7.0",
+    "piexif>=1.1.0",
+
+    # GUI
+    "PySide6>=6.5.0",
+    "pyopengl>=3.1.0",
+
+    # Neural networks
+    "transformers>=4.30.0",
+    "timm>=0.9.0",
+    "huggingface-hub>=0.16.0",
+
+    # Optical flow / depth
+    "opencv-python>=4.8.0",
+    "kornia>=0.7.0",
+
+    # Utilities
+    "pyyaml>=6.0",
+    "tqdm>=4.65.0",
+    "protobuf>=4.23.0",
+]
+
+[project.optional-dependencies]
+splat = [
+    # Optional CUDA rasterizer (JIT-built on first use; needs nvcc). Falls back to Triton/torch.
+    "gsplat>=1.5",
+]
+dev = [
+    # Testing
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-qt>=4.2.0",
+    # Linting & Formatting
+    "ruff>=0.1.0",
+    # Type checking
+    "mypy>=1.5.0",
+    "pyright>=1.1.350",
+    # Type stubs for dependencies
+    "types-PyYAML>=6.0.0",
+    "types-Pillow>=10.0.0",
+    "types-protobuf>=4.23.0",
+    # Dev tools
+    "pre-commit>=3.4.0",
+    # Proto code generation (run scripts/gen_proto.sh after adding new .proto files)
+    "grpcio-tools>=1.56.0",
+]
+tensorrt = [
+    "tensorrt>=8.6.0",
+    "onnx>=1.14.0",
+    "onnxruntime-gpu>=1.15.0",
+]
+logging = [
+    "structlog>=24.1.0",
+]
+
+[project.scripts]
+l16-processor = "l16processor.gui:main"
+l16-process = "l16processor.cli:main"
+l16-stereo = "l16processor.stereo.cli:main"
+l16-hdr = "l16processor.hdr.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ddalex/l16-processor"
+Documentation = "https://github.com/ddalex/l16-processor/tree/main/docs"
+Repository = "https://github.com/ddalex/l16-processor"
+Issues = "https://github.com/ddalex/l16-processor/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/l16processor"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "B008",   # do not perform function calls in argument defaults
+    "B905",   # zip without strict=
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["l16processor"]
+
+# === Type Checking ===
+
+# Pyright: Fast local development type checker
+[tool.pyright]
+pythonVersion = "3.10"
+pythonPlatform = "Linux"
+typeCheckingMode = "strict"
+include = ["src"]
+exclude = ["**/tests/**", "**/__pycache__"]
+
+# Report settings
+reportMissingImports = true
+reportMissingTypeStubs = "warning"
+reportUnusedImport = true
+reportUnusedClass = true
+reportUnusedFunction = true
+reportUnusedVariable = true
+reportDuplicateImport = true
+
+# Strictness (can relax these initially, tighten over time)
+reportPrivateUsage = "warning"
+reportConstantRedefinition = "error"
+reportIncompatibleMethodOverride = "error"
+reportIncompatibleVariableOverride = "error"
+reportUntypedFunctionDecorator = "warning"
+
+# Mypy: CI type checker for broader compatibility
+[tool.mypy]
+python_version = "3.10"
+files = ["src/l16processor"]
+strict = true
+
+# Strict mode enables these (documented for clarity):
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+no_implicit_optional = true
+strict_equality = true
+strict_concatenate = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+
+# Per-module overrides for third-party libs without stubs
+[[tool.mypy.overrides]]
+module = [
+    "torch.*",
+    "torchvision.*",
+    "cv2.*",
+    "rawpy.*",
+    "kornia.*",
+    "transformers.*",
+    "timm.*",
+    "PySide6.*",
+    "OpenGL.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v --tb=short --cov=l16processor --cov-report=term-missing --cov-fail-under=95"
+markers = [
+    "e2e: slow end-to-end pipeline tests on real LRI captures (need CUDA GPU + samples)",
+]
+
+[tool.coverage.run]
+source = ["src/l16processor"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/__main__.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
+fail_under = 95
+show_missing = true
+
+# === Security ===
+
+[tool.bandit]
+exclude_dirs = ["tests", "scripts"]
+skips = ["B101"]  # Allow assert in non-test code (used for type narrowing)
