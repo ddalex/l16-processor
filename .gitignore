@@ -93,7 +93,15 @@ models_cache/
 *.engine
 *.trt
 
-# Test LRI files (large, not in repo)
+# Test LRI files & local calibration/samples (never commit)
+*.lri
+*.LRI
+lightcal/
+samples/
+*_outputs/
+GEMINI_*.md
+CLAUDE.md
+AGENTS.md
 tests/fixtures/sample_lri/*.lri
 tests/fixtures/sample_lri/*.LRI
 
